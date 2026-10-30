@@ -12,6 +12,8 @@ on:
 jobs:
   ios:
     runs-on: macos-26
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -47,8 +49,16 @@ jobs:
           (cd artifacts && zip -qry "MusicPlayer-$version-$build-unsigned.ipa" Payload)
           ls -l artifacts/*.ipa
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: MusicPlayer-ios-unsigned
-          path: artifacts/*.ipa
-          if-no-files-found: error
+      # A GitHub Release (not a workflow artifact) holds the .ipa: the account's artifact
+      # storage is full from other repos, and release files don't count against it.
+      - name: Attach the .ipa to the version's release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ipa=$(ls artifacts/*.ipa)
+          tag=$(basename "$ipa" -unsigned.ipa | sed 's/^MusicPlayer-/ios-v/')
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" "$ipa" --clobber
+          else
+            gh release create "$tag" "$ipa" --target "$GITHUB_SHA" --title "Music Player for iPhone $tag"               --notes "Unsigned build of $GITHUB_SHA. Install with Sideloadly (see README)."
+          fi
