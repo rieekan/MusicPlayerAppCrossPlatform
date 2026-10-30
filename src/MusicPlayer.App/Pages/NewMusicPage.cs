@@ -86,7 +86,7 @@ public sealed class NewMusicPage : ContentPage
         }
     }
 
-    private sealed class NewTrackRow : INotifyPropertyChanged
+    internal sealed class NewTrackRow : INotifyPropertyChanged
     {
         private bool _downloading;
         private bool _done;

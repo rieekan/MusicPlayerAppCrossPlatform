@@ -166,7 +166,7 @@ public sealed class TrackListPage : ContentPage
         _progress.Progress = duration > 0 ? Math.Min(_player.Position.TotalMilliseconds / duration, 1) : 0;
     }
 
-    private sealed class TrackRow : INotifyPropertyChanged
+    internal sealed class TrackRow : INotifyPropertyChanged
     {
         private bool _current;
         private bool _playing;
