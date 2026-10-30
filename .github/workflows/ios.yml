@@ -1,5 +1,5 @@
 # Builds the iPhone app on GitHub's macOS runner (there's no Mac here) and keeps an UNSIGNED
-# .ipa as the run's artifact. Sideloadly (Windows) signs it with a free Apple ID at install
+# .ipa, carried off the runner by a temporary release (see the last step). Sideloadly (Windows) signs it with a free Apple ID at install
 # time; that install expires after 7 days. TestFlight needs the paid Apple Developer account
 # and a signing step added here.
 name: iOS build
@@ -49,8 +49,9 @@ jobs:
           (cd artifacts && zip -qry "MusicPlayer-$version-$build-unsigned.ipa" Payload)
           ls -l artifacts/*.ipa
 
-      # A GitHub Release (not a workflow artifact) holds the .ipa: the account's artifact
-      # storage is full from other repos, and release files don't count against it.
+      # The .ipa is published on MusicAdmin's Downloads page, not on GitHub. This release only
+      # carries it off the runner: it is downloaded and then DELETED with its tag
+      # (gh release delete <tag> --cleanup-tag), so nothing stays in GitHub storage.
       - name: Attach the .ipa to the version's release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -60,5 +61,5 @@ jobs:
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" "$ipa" --clobber
           else
-            gh release create "$tag" "$ipa" --target "$GITHUB_SHA" --title "Music Player for iPhone $tag"               --notes "Unsigned build of $GITHUB_SHA. Install with Sideloadly (see README)."
+            gh release create "$tag" "$ipa" --target "$GITHUB_SHA" --title "Music Player for iPhone $tag" --notes "Unsigned build of $GITHUB_SHA. Install with Sideloadly (see README)."
           fi
