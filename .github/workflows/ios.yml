@@ -15,9 +15,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The MAUI iOS workload binds the newest iOS SDK, so it needs the newest Xcode on the
+      # runner (which may be a beta), not just the newest stable one.
+      - name: List the Xcodes on the runner
+        run: ls -d /Applications/Xcode*
+
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: latest
 
       - uses: actions/setup-dotnet@v4
         with:
