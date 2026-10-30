@@ -1,0 +1,52 @@
+# Builds the iPhone app on GitHub's macOS runner (there's no Mac here) and keeps an UNSIGNED
+# .ipa as the run's artifact. Sideloadly (Windows) signs it with a free Apple ID at install
+# time; that install expires after 7 days. TestFlight needs the paid Apple Developer account
+# and a signing step added here.
+name: iOS build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install the MAUI iOS workload
+        run: dotnet workload install maui-ios
+
+      - name: Build for iPhone (unsigned)
+        run: >
+          dotnet build src/MusicPlayer.App/MusicPlayer.App.csproj
+          -f net10.0-ios -c Release
+          -p:RuntimeIdentifier=ios-arm64
+          -p:EnableCodeSigning=false
+          -p:ValidateXcodeVersion=false
+
+      - name: Package the .ipa
+        run: |
+          app=$(find src/MusicPlayer.App/bin/Release/net10.0-ios/ios-arm64 -maxdepth 1 -name '*.app' -type d | head -n 1)
+          if [ -z "$app" ]; then echo "No .app was built"; exit 1; fi
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")
+          build=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Info.plist")
+          mkdir -p artifacts/Payload
+          cp -R "$app" artifacts/Payload/
+          (cd artifacts && zip -qry "MusicPlayer-$version-$build-unsigned.ipa" Payload)
+          ls -l artifacts/*.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MusicPlayer-ios-unsigned
+          path: artifacts/*.ipa
+          if-no-files-found: error
