@@ -4,9 +4,8 @@
 # and a signing step added here.
 name: iOS build
 
+# Run by hand only (gh workflow run ios.yml), so a push doesn't spend macOS minutes.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 jobs:
