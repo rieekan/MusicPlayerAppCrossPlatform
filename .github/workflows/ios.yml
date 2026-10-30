@@ -15,21 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The MAUI iOS workload binds the newest iOS SDK, so it needs the newest Xcode on the
-      # runner (which may be a beta), not just the newest stable one.
-      - name: List the Xcodes on the runner
-        run: ls -d /Applications/Xcode*
-
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 10.0.403
 
+      # Pinned to the workload versions on Bryan's PC (workload-rollback.json): the newest iOS
+      # workload binds the iOS 27 SDK, and the runner has no Xcode 27 yet.
       - name: Install the MAUI iOS workload
-        run: dotnet workload install maui-ios
+        run: dotnet workload install maui-ios --from-rollback-file workload-rollback.json
 
       - name: Build for iPhone (unsigned)
         run: >
