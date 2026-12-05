@@ -35,12 +35,12 @@ A git commit hash is a cryptographic fingerprint of the commit's content and all
 git clone https://github.com/rieekan/MusicPlayerAppCrossPlatform.git && cd MusicPlayerAppCrossPlatform
 git fetch origin 968fbf76211c79e617b1508610d84bdcbccd3d6c
 
-# Final trees are identical: prints nothing
-git diff FETCH_HEAD origin/main
+# Final trees are identical: prints nothing (the second hash is the rewritten head, before this file was added)
+git diff FETCH_HEAD 3e1628ef6c772451a8135705c074263c491e95e6
 
 # Every line that differs in any commit, old vs new
 paste -d' ' <(git rev-list --reverse --topo-order FETCH_HEAD^) \
-            <(git rev-list --reverse --topo-order origin/main) |
+            <(git rev-list --reverse --topo-order 3e1628ef6c772451a8135705c074263c491e95e6) |
 while read o n; do git diff -U0 "$o" "$n" | grep -E '^[-+][^-+]'; done | sort -u
 ```
 
